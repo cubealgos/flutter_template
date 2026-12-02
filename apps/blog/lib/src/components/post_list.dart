@@ -24,7 +24,7 @@ class PostList extends StatelessComponent {
           Component.element(
             tag: 'h$headingLevel',
             children: [
-              a(href: post.path, [Component.text(post.title)]),
+              a(href: post.path, [Component.text(post.heading)]),
             ],
           ),
           p(classes: 'a', [Component.text(post.description)]),

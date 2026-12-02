@@ -24,6 +24,8 @@ void main() {
     '/de',
     '/how-a-post-is-checked',
     '/how-the-theme-reads-tokens',
+    '/long-title-short-question',
+    '/de/langer-titel-kurze-frage',
     '/de/so-wird-ein-beitrag-geprueft',
     '/de/so-liest-das-theme-die-tokens',
     '/404.html',
@@ -125,6 +127,40 @@ void main() {
     });
   });
 
+  group('a post with a "# " heading', () {
+    testServer('the heading is the only h1, the title is in the metadata', (
+      tester,
+    ) async {
+      tester.pumpComponent(App(library: library));
+      final body = (await tester.request('/long-title-short-question')).body;
+      const heading = 'Can a post have a long title and a short question?';
+      const title = 'Page title for search engines';
+
+      expect(RegExp('<h1[ >]').allMatches(body), hasLength(1));
+      expect(body, contains('<h1>$heading</h1>'));
+      expect(body, contains('<title>$title'));
+      expect(body, contains('content="$title'));
+      expect(body, contains('"headline":"$title'));
+      expect(
+        body,
+        contains(
+          'hreflang="de" href="https://blog.example.com/de/langer-titel-kurze-frage/"',
+        ),
+      );
+    });
+
+    testServer('the home page lists the heading', (tester) async {
+      tester.pumpComponent(App(library: library));
+      final body = (await tester.request('/')).body;
+
+      expect(
+        body,
+        contains('>Can a post have a long title and a short question?<'),
+      );
+      expect(body, isNot(contains('>Page title for search engines')));
+    });
+  });
+
   group('post page', () {
     testServer('band, answer box, both contents lists, next, sources, more', (
       tester,
@@ -184,7 +220,7 @@ void main() {
       tester.pumpComponent(App(library: library));
       final body = (await tester.request('/')).body;
 
-      expect(body, contains('Blog · 2 posts'));
+      expect(body, contains('Blog · 3 posts'));
       expect(body, contains('class="lead-q"'));
       expect(body, contains('<section class="answer" aria-label="In short">'));
       expect(body, contains('class="qlist"'));

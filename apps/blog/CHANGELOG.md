@@ -8,6 +8,13 @@ All notable changes to `blog` are documented in this file. The format follows
 
 ### Added
 
+- A post body may open with one `# ` heading: it is the page's `h1`, the text in lists, the "next"
+  box and the share card, while the front matter's `title` stays the `<title>`, Open Graph, feed and
+  structured data title. A `# ` heading elsewhere, or a second one, fails the build with file and line.
+- `translationFrontMatterField` (`site_config.dart`) names the front-matter field that pairs a post with
+  its translations (default `translation`); a value used twice in one language fails the build.
+- A sample post pair in the heading form (`long-title-short-question`).
+
 - The template's static blog: a [Jaspr](https://jaspr.site) **static** site beside `apps/website`,
   built from Markdown posts (`content/<lang>/*.md`) with front matter and a strict body subset
   (`##` headings, paragraphs, `-` lists, fenced code, inline code, bold, links; an HTML comment

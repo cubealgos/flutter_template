@@ -87,7 +87,11 @@ void main() {
 
   group('rejected elements name the file and the line', () {
     final cases = <String, String>{
-      '# Title': 'a post body starts at "##"',
+      '## A\n\n# Late': 'only allowed as the first line',
+      '# One\n\n# Two': 'a second one is not allowed',
+      'text\n\n# After text': 'only allowed as the first line',
+      '# ': 'the heading is empty',
+      '# **bold**': 'headings are plain text',
       '### Deep': 'only "##" headings',
       '## ': 'the heading is empty',
       '## **bold** heading': 'headings are plain text',
@@ -140,7 +144,32 @@ void main() {
     });
 
     test('every problem is collected, not only the first', () {
-      expect(parse('# a\n\n> b\n\n| c |\n').problems, hasLength(3));
+      expect(parse('### a\n\n> b\n\n| c |\n').problems, hasLength(3));
+    });
+  });
+
+  group('the page heading', () {
+    test('a first-line "# " heading is kept apart from the blocks', () {
+      final body = parse('<!-- c -->\n# What is `x`?\n\ntext\n\n## Part\n');
+
+      expect(body.problems, isEmpty);
+      expect(body.heading, 'What is x?');
+      expect(body.blocks.map((b) => b.runtimeType.toString()), [
+        'ParagraphBlock',
+        'HeadingBlock',
+      ]);
+      expect(body.sections.single.id, 'part');
+    });
+
+    test('without one the heading is null', () {
+      expect(parse('## A\n').heading, isNull);
+    });
+
+    test('the problem names the line of the second heading', () {
+      expect(
+        parse('# One\n\n# Two\n').problems.single,
+        startsWith('en/x.md:12: a post has one'),
+      );
     });
   });
 

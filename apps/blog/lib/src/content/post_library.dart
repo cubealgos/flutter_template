@@ -18,6 +18,7 @@ class PostLibrary {
   factory PostLibrary.load(
     String contentDir, {
     Set<String> ignoredFields = ignoredFrontMatterFields,
+    String translationField = translationFrontMatterField,
   }) {
     final problems = <String>[];
     final posts = <Post>[];
@@ -43,6 +44,7 @@ class PostLibrary {
               folder: locale,
               fileName: name,
               ignoredFields: ignoredFields,
+              translationField: translationField,
             ),
           );
         } on ContentException catch (e) {
@@ -50,15 +52,18 @@ class PostLibrary {
         }
       }
     }
-    problems.addAll(_validate(posts));
+    problems.addAll(_validate(posts, translationField));
     if (problems.isNotEmpty) throw ContentException(problems);
 
     return PostLibrary._(_sorted(posts));
   }
 
   /// A library of [posts], validated like [PostLibrary.load].
-  factory PostLibrary.fromPosts(List<Post> posts) {
-    final problems = _validate(posts);
+  factory PostLibrary.fromPosts(
+    List<Post> posts, {
+    String translationField = translationFrontMatterField,
+  }) {
+    final problems = _validate(posts, translationField);
     if (problems.isNotEmpty) throw ContentException(problems);
 
     return PostLibrary._(_sorted(posts));
@@ -76,7 +81,7 @@ class PostLibrary {
       return byDate != 0 ? byDate : a.slug.compareTo(b.slug);
     });
 
-  static List<String> _validate(List<Post> posts) {
+  static List<String> _validate(List<Post> posts, String translationField) {
     final problems = <String>[];
     final slugs = <String>{};
     final translations = <String>{};
@@ -90,7 +95,7 @@ class PostLibrary {
       final key = post.translationKey;
       if (key != null && !translations.add('${post.locale.code}/$key')) {
         problems.add(
-          '${post.fileName}: the translation key "$key" is used by another '
+          '${post.fileName}: $translationField "$key" is used by another '
           '${post.locale.code} post',
         );
       }

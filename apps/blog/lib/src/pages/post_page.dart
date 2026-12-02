@@ -58,7 +58,7 @@ class PostPage extends StatelessComponent {
                       LanguageLink(target: other, href: t.path),
                 ],
               ),
-              h1([Component.text(post.title)]),
+              h1([Component.text(post.heading)]),
             ]),
           ]),
           div(classes: 'wrap', [
@@ -122,7 +122,7 @@ class PostPage extends StatelessComponent {
       section(classes: 'next', [
         h2(id: 'next-post', [Component.text(strings.nextPostHeading)]),
         p(classes: 'go', [
-          a(href: next.path, [Component.text(next.title)]),
+          a(href: next.path, [Component.text(next.heading)]),
         ]),
         p([Component.text(next.description)]),
       ]),

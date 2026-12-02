@@ -26,17 +26,19 @@ Atom feed per language (`feed.xml`, `de/feed.xml`) and `og/<lang>/<slug>.svg`, a
 ## Writing a post
 
 One file per post and language: `content/<lang>/<anything>.md`. A file starts with front matter, then
-Markdown from `##` (the title is the front matter's):
+Markdown from `##`. The front matter's `title` is the document title; the page's visible heading is
+the `title`, unless the body opens with a `# ` heading (see below):
 
 ```markdown
 ---
-title: "The title, also the page's h1"
+title: "The title: the browser tab, Open Graph, the feed and the structured data"
 description: "At most 155 characters: the In-short box, the meta description and the feed summary."
 slug: how-the-module-works        # the URL: /how-the-module-works/ (/de/... for a later language)
 lang: en                          # must match the folder
 date: 2026-12-01
 updated: 2026-12-05               # optional
-translation: module               # optional: the same key in the other language makes them hreflang pairs
+translation: module               # optional: the same value in the other language makes them hreflang pairs
+                                  # (the field's name is `translationFrontMatterField`)
 next: another-post                # optional: slug of the post to read next, in the same language
 sources:                          # optional
   - title: Name of the source
@@ -46,14 +48,38 @@ sources:                          # optional
 ```
 
 The build fails, naming the file and the line, on a missing or malformed field, an unknown field, a
-description over 155 characters, a duplicate slug, a reserved slug, a `lang` that is not the folder's,
+description over 155 characters, a duplicate slug, a pairing value used twice in one language, a reserved slug, a `lang` that is not the folder's,
 a `next` that names no post, or a body that uses anything outside the subset:
 
 - `##` headings (the contents list), paragraphs, `-` lists (continue an item on a line indented by two
   spaces), fenced code with an optional language, `inline code`, `**bold**` and `[links](address)`;
 - links go to `https:`, `mailto:`, an anchor or a path on this site;
 - an HTML comment (`<!-- ... -->`) renders nothing;
-- no `#` or `###`, no tables, images, quotes, numbered lists, rules, raw HTML or `*emphasis*`.
+- one `# ` heading, only as the first line of the body (below); no `###`, no tables, images, quotes, numbered lists, rules, raw HTML or `*emphasis*`.
+
+**Search title plus short question.** A post may carry a long, search-oriented `title` in the front
+matter and open its body with one `# ` heading, the shorter question readers see:
+
+```markdown
+---
+title: A long title worded for search results, with the keywords up front
+---
+
+# The short question?
+
+The answer, then `## ` sections.
+```
+
+The `# ` heading is the page's only `h1` and the text in post lists, the "next" box and the share card.
+The `title` stays the `<title>`, the Open Graph and Twitter title, the feed entry title and the
+structured data's headline and breadcrumb. A post without the heading shows its `title` everywhere.
+A `# ` heading anywhere else, or a second one, fails the build with file and line.
+
+**Translations** are paired by one front-matter field, named by `translationFrontMatterField` in
+`lib/src/site_config.dart` (default `translation`). Posts in different languages with the same value
+are each other's `hreflang` alternate and get the language switch; a value used twice in one language
+fails the build. A clone whose posts already share another field across languages names it there
+(the old field then counts as unknown, or goes in `ignoredFrontMatterFields`).
 
 Extra front-matter fields a clone's own content pipeline needs are listed in
 `ignoredFrontMatterFields` (`lib/src/site_config.dart`): accepted and ignored.
@@ -66,7 +92,7 @@ Every post text runs through `melos run phrase-check` (`content/` is one of its 
 alternate, sitemap entry and feed link is built on it), `mainSiteUrl`, `productName` (rewritten by
 `tooling:rename`), `siteLanguages` (the first is the default and lives at `/`, any other under
 `/<code>/`; each needs a `content/<code>/` folder and an entry in `BlogLocale` and `BlogStrings`) and
-`ignoredFrontMatterFields`.
+`translationFrontMatterField` and `ignoredFrontMatterFields`.
 
 The words of the page furniture ("In short", "Contents · n sections", "Main site", "Next post", ...)
 are in `lib/src/site/blog_strings.dart`, per language, not in the components. The footer is built from

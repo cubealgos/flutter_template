@@ -25,6 +25,13 @@ const String mainSiteUrl = 'https://example.com/';
 /// needs a `content/<code>/` folder and an entry in `BlogStrings`.
 const List<BlogLocale> siteLanguages = [BlogLocale.en, BlogLocale.de];
 
+/// The front-matter field that pairs a post with its translations: posts of
+/// two languages with the same value in it are each other's `hreflang`
+/// alternate and get the language switch. A value may be used once per
+/// language. A clone whose posts already share another field across
+/// languages names it here (`translation` is the blog's own).
+const String translationFrontMatterField = 'translation';
+
 /// Front-matter fields a post may carry that the blog accepts and ignores, so
 /// a clone's own content pipeline can keep its fields in the same files. Any
 /// other field outside the blog's own list fails the build.

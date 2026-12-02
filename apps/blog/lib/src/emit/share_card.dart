@@ -92,7 +92,7 @@ const int _textLines = 3;
 String shareCardSvg(Post post, ShareCardTheme theme) => _card(
   theme,
   locale: post.locale,
-  title: post.title,
+  title: post.heading,
   answer: post.description,
 );
 

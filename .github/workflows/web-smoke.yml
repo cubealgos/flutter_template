@@ -90,10 +90,12 @@ jobs:
           ) 9>"$root/.lock"
           echo "CHROME=$dir/chrome-linux64/chrome" >> "$GITHUB_ENV"
 
-      - name: Cache build_runner snapshot (apps/website)
+      - name: Cache build_runner snapshots (apps/website, apps/blog)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: apps/website/.dart_tool/build/entrypoint
+          path: |
+            apps/website/.dart_tool/build/entrypoint
+            apps/blog/.dart_tool/build/entrypoint
           key: build-runner-${{ hashFiles('pubspec.lock', '**/build.yaml') }}
 
       - run: dart run melos run web-smoke

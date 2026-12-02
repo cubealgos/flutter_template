@@ -81,6 +81,7 @@ jobs:
             packages/domain/.dart_tool/build/entrypoint
             apps/app/.dart_tool/build/entrypoint
             apps/website/.dart_tool/build/entrypoint
+            apps/blog/.dart_tool/build/entrypoint
           key: build-runner-${{ hashFiles('pubspec.lock', '**/build.yaml') }}
 
       - name: format

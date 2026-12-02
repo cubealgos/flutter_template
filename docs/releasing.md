@@ -17,6 +17,7 @@ land — see `melos run changelog-check`, which fails a PR that adds a package w
 | --- | --- | --- |
 | `app` | `apps/app` | `app-v` |
 | `website` | `apps/website` | `website-v` |
+| `blog` | `apps/blog` | `blog-v` |
 | `mvc` | `core/architecture/mvc` | `mvc-v` |
 | `mvc_lints` | `core/architecture/mvc_lints` | `mvc_lints-v` |
 | `tooling` | `core/tooling/tooling` | `tooling-v` |

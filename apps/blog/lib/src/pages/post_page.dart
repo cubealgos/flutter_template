@@ -12,6 +12,7 @@ import 'package:blog/src/content/post.dart';
 import 'package:blog/src/content/post_library.dart';
 import 'package:blog/src/site/blog_strings.dart';
 import 'package:blog/src/site/page_meta.dart';
+import 'package:blog/src/site_config.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
@@ -24,10 +25,18 @@ const int moreCount = 4;
 /// further posts.
 class PostPage extends StatelessComponent {
   /// Creates the page of [post].
-  const PostPage({required this.post, required this.library, super.key});
+  const PostPage({
+    required this.post,
+    required this.library,
+    super.key,
+    this.showSources = printFrontMatterSources,
+  });
 
   /// The post shown.
   final Post post;
+
+  /// Whether the front-matter sources are printed after the text.
+  final bool showSources;
 
   /// Every post, for the translations, the next post and the further posts.
   final PostLibrary library;
@@ -130,7 +139,7 @@ class PostPage extends StatelessComponent {
   }
 
   List<Component> _sources(BlogStrings strings) {
-    if (post.sources.isEmpty) return const [];
+    if (!showSources || post.sources.isEmpty) return const [];
 
     return [
       h2(id: 'sources', [Component.text(strings.sourcesHeading)]),

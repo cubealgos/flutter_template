@@ -148,6 +148,27 @@ void main() {
     });
   });
 
+  group('numbers at the start of a line', () {
+    test('a continuation line starting "128." is paragraph text', () {
+      final body = parse('The limit is\n128. That is all.\n');
+
+      expect(body.problems, isEmpty);
+      expect(body.blocks.single, isA<ParagraphBlock>());
+      expect(body.plainText, contains('128. That is all.'));
+    });
+
+    test('a block that starts with "N." still fails with file and line', () {
+      expect(
+        parse('text\n\n1. one\n').problems.single,
+        startsWith('en/x.md:12: numbered lists are not allowed'),
+      );
+      expect(
+        parse('128. one\n').problems.single,
+        startsWith('en/x.md:10: numbered lists'),
+      );
+    });
+  });
+
   group('the page heading', () {
     test('a first-line "# " heading is kept apart from the blocks', () {
       final body = parse('<!-- c -->\n# What is `x`?\n\ntext\n\n## Part\n');

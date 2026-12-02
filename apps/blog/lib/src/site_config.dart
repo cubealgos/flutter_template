@@ -32,6 +32,11 @@ const List<BlogLocale> siteLanguages = [BlogLocale.en, BlogLocale.de];
 /// languages names it here (`translation` is the blog's own).
 const String translationFrontMatterField = 'translation';
 
+/// Whether a post page prints the list of its front-matter `sources` (under a
+/// "Sources" heading). Turn it off for posts that carry their own sources
+/// section in the body; `sources` stays accepted in the front matter.
+const bool printFrontMatterSources = true;
+
 /// Front-matter fields a post may carry that the blog accepts and ignores, so
 /// a clone's own content pipeline can keep its fields in the same files. Any
 /// other field outside the blog's own list fails the build.

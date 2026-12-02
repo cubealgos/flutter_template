@@ -285,7 +285,7 @@ class _BlockParser {
     } else if (RegExp('^[*+] ').hasMatch(text)) {
       _flush();
       _report(line, 'lists use "- ", not "${text[0]} "');
-    } else if (_numberedItem.hasMatch(text)) {
+    } else if (_paragraph.isEmpty && _numberedItem.hasMatch(text)) {
       _flush();
       _report(line, 'numbered lists are not allowed; use a "- " list');
     } else if (text.startsWith('>')) {

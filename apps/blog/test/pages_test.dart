@@ -7,6 +7,8 @@
 
 import 'package:blog/app.dart';
 import 'package:blog/src/content/post_library.dart';
+import 'package:blog/src/pages/post_page.dart';
+import 'package:blog/src/site/blog_locale.dart';
 import 'package:blog/src/site_config.dart';
 import 'package:jaspr/server.dart' show Jaspr;
 import 'package:jaspr_test/server_test.dart';
@@ -158,6 +160,26 @@ void main() {
         contains('>Can a post have a long title and a short question?<'),
       );
       expect(body, isNot(contains('>Page title for search engines')));
+    });
+  });
+
+  group('front-matter sources', () {
+    testServer('printed by default, left out when the switch is off', (
+      tester,
+    ) async {
+      final post = library.bySlug(BlogLocale.en, 'how-a-post-is-checked')!;
+      tester.pumpComponent(PostPage(post: post, library: library));
+      final on = (await tester.request('/')).body;
+      tester.pumpComponent(
+        PostPage(post: post, library: library, showSources: false),
+      );
+      final off = (await tester.request('/')).body;
+
+      expect(on, contains('id="sources"'));
+      expect(on, contains('https://docs.jaspr.site/'));
+      expect(off, isNot(contains('id="sources"')));
+      expect(off, isNot(contains('https://docs.jaspr.site/')));
+      expect(off, contains('class="qband"'));
     });
   });
 

@@ -55,6 +55,8 @@ a `next` that names no post, or a body that uses anything outside the subset:
   spaces), fenced code with an optional language, `inline code`, `**bold**` and `[links](address)`;
 - links go to `https:`, `mailto:`, an anchor or a path on this site;
 - an HTML comment (`<!-- ... -->`) renders nothing;
+- a line inside a paragraph that starts with a number and a full stop (`128. that is all`) is paragraph
+  text; only a block that starts with `N.` is a numbered list, and that fails;
 - one `# ` heading, only as the first line of the body (below); no `###`, no tables, images, quotes, numbered lists, rules, raw HTML or `*emphasis*`.
 
 **Search title plus short question.** A post may carry a long, search-oriented `title` in the front
@@ -92,7 +94,9 @@ Every post text runs through `melos run phrase-check` (`content/` is one of its 
 alternate, sitemap entry and feed link is built on it), `mainSiteUrl`, `productName` (rewritten by
 `tooling:rename`), `siteLanguages` (the first is the default and lives at `/`, any other under
 `/<code>/`; each needs a `content/<code>/` folder and an entry in `BlogLocale` and `BlogStrings`) and
-`translationFrontMatterField` and `ignoredFrontMatterFields`.
+`translationFrontMatterField`, `printFrontMatterSources` (default `true`: the front matter's `sources` are
+printed as a list after the text; set `false` for posts that carry their own sources section in the body)
+and `ignoredFrontMatterFields`.
 
 The words of the page furniture ("In short", "Contents · n sections", "Main site", "Next post", ...)
 are in `lib/src/site/blog_strings.dart`, per language, not in the components. The footer is built from

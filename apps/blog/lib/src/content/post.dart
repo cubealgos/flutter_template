@@ -19,8 +19,9 @@ const int maxDescriptionLength = 155;
 /// The length of `YYYY-MM-DD`.
 const int _isoDate = 10;
 
-/// The front-matter fields the blog itself reads. Any other field fails the
-/// build unless `ignoredFrontMatterFields` lists it.
+/// The front-matter fields the blog itself reads, besides the one that pairs
+/// translations (`translationField`). Any other field fails the build unless
+/// `ignoredFrontMatterFields` lists it.
 const Set<String> frontMatterFields = {
   'title',
   'description',
@@ -28,7 +29,6 @@ const Set<String> frontMatterFields = {
   'lang',
   'date',
   'updated',
-  'translation',
   'next',
   'sources',
 };
@@ -60,6 +60,7 @@ class Post {
     required this.locale,
     required this.slug,
     required this.title,
+    required this.heading,
     required this.description,
     required this.date,
     required this.updated,
@@ -81,6 +82,7 @@ class Post {
     required BlogLocale folder,
     required String fileName,
     Set<String> ignoredFields = ignoredFrontMatterFields,
+    String translationField = translationFrontMatterField,
   }) {
     final problems = <String>[];
     final text = source.replaceAll('\r\n', '\n');
@@ -97,6 +99,7 @@ class Post {
       fileName,
       problems,
       ignoredFields,
+      translationField,
     );
     if (!fields.readable) throw ContentException(problems);
     final slug = fields.slug();
@@ -110,7 +113,7 @@ class Post {
         '$fileName:${fields.line('updated')}: "updated" is before "date"',
       );
     }
-    final translation = fields.optionalIdentifier('translation');
+    final translation = fields.optionalIdentifier(translationField);
     final next = fields.optionalIdentifier('next');
     final sources = fields.sources();
     if (next != null && next == slug) {
@@ -137,6 +140,7 @@ class Post {
       locale: lang,
       slug: slug,
       title: title,
+      heading: body.heading ?? title,
       description: description,
       date: date,
       updated: updated,
@@ -154,8 +158,14 @@ class Post {
   /// The URL segment of the post in [locale].
   final String slug;
 
-  /// The post's title: the page's `h1`, `og:title` and feed title.
+  /// The post's title: the document title, `og:title`, the feed title and the
+  /// structured data's headline.
   final String title;
+
+  /// The heading readers see: the body's opening `# ` heading, or [title]
+  /// when the body has none. The page's `h1`, the entry in lists and in the
+  /// "next" box, and the share card's text.
+  final String heading;
 
   /// One sentence of at most [maxDescriptionLength] characters: the "In
   /// short" box, the meta description and the feed summary.
@@ -167,8 +177,9 @@ class Post {
   /// The date of the last substantial change, or `null`.
   final DateTime? updated;
 
-  /// The key the language versions of one post share, or `null`: posts of
-  /// two languages with the same key are each other's `hreflang` alternate.
+  /// The value of the `translationField` front-matter field, or `null`:
+  /// posts of two languages with the same value are each other's `hreflang`
+  /// alternate.
   final String? translationKey;
 
   /// The slug, in this post's language, of the post to read next, or `null`.
@@ -217,6 +228,7 @@ class _Fields {
     String fileName,
     List<String> problems,
     Set<String> ignored,
+    String translationField,
   ) {
     final Object? parsed;
     try {
@@ -237,7 +249,9 @@ class _Fields {
     final fields = _Fields._(parsed, fileName, problems);
     for (final key in parsed.nodes.keys) {
       final name = '${(key as YamlNode).value}';
-      if (!frontMatterFields.contains(name) && !ignored.contains(name)) {
+      if (!frontMatterFields.contains(name) &&
+          name != translationField &&
+          !ignored.contains(name)) {
         problems.add(
           '$fileName:${fields.line(name)}: unknown front matter field "$name"',
         );

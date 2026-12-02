@@ -38,7 +38,7 @@ class HomePage extends StatelessComponent {
             h1([Component.text(strings.homeLabel(posts.length))]),
             if (lead != null) ...[
               p(classes: 'lead-q', [
-                a(href: lead.path, [Component.text(lead.title)]),
+                a(href: lead.path, [Component.text(lead.heading)]),
               ]),
               AnswerBox(post: lead, withFacts: true),
             ],

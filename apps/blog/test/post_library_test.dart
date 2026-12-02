@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:blog/src/content/content_exception.dart';
 import 'package:blog/src/content/markdown_subset.dart';
+import 'package:blog/src/content/post.dart';
 import 'package:blog/src/content/post_library.dart';
 import 'package:blog/src/site/blog_locale.dart';
 import 'package:blog/src/site_config.dart';
@@ -50,6 +51,39 @@ void main() {
         postSource(slug: 'y', extra: 'translation: k\n'),
       ]),
       throwsA(isA<ContentException>()),
+    );
+  });
+
+  test('a pairing field of another name pairs and rejects duplicates', () {
+    Post parseWith(String slug, BlogLocale folder, String value) => Post.parse(
+      postSource(slug: slug, lang: folder.code, extra: 'topic: $value\n'),
+      folder: folder,
+      fileName: '${folder.code}/$slug.md',
+      translationField: 'topic',
+    );
+    final lib = PostLibrary.fromPosts([
+      parseWith('en-one', BlogLocale.en, 'k'),
+      parseWith('de-eins', BlogLocale.de, 'k'),
+    ], translationField: 'topic');
+
+    expect(
+      lib
+          .translationsOf(lib.bySlug(BlogLocale.en, 'en-one')!)[BlogLocale.de]
+          ?.slug,
+      'de-eins',
+    );
+    expect(
+      () => PostLibrary.fromPosts([
+        parseWith('a', BlogLocale.en, 'k'),
+        parseWith('b', BlogLocale.en, 'k'),
+      ], translationField: 'topic'),
+      throwsA(
+        isA<ContentException>().having(
+          (e) => e.problems.single,
+          'problem',
+          contains('topic "k" is used by another en post'),
+        ),
+      ),
     );
   });
 
@@ -151,7 +185,7 @@ void main() {
     final lib = PostLibrary.load(contentDirectory);
 
     for (final locale in siteLanguages) {
-      expect(lib.postsFor(locale), hasLength(2), reason: locale.code);
+      expect(lib.postsFor(locale), hasLength(3), reason: locale.code);
     }
     for (final post in lib.all) {
       final kinds = post.body.blocks.map((b) => b.runtimeType).toSet();

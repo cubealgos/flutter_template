@@ -5,6 +5,8 @@
 // ignore_for_file: solid_lints/function_lines_of_code, solid_lints/cyclomatic_complexity
 
 import 'package:blog/src/content/content_exception.dart';
+import 'package:blog/src/content/markdown_subset.dart';
+import 'package:blog/src/content/post.dart';
 import 'package:blog/src/site/blog_locale.dart';
 import 'package:test/test.dart';
 
@@ -43,6 +45,63 @@ void main() {
     expect(post.sources.single.note, 'n');
     expect(post.path, '/a-post/');
     expect(post.readingMinutes, 1);
+  });
+
+  test('a first-line "# " heading is the heading; title stays the title', () {
+    final post = parsePost(
+      postSource(body: '# The question?\n\n## One\n\nt\n'),
+    );
+
+    expect(post.title, 'A title');
+    expect(post.heading, 'The question?');
+    expect(post.body.blocks.whereType<HeadingBlock>().single.text, 'One');
+  });
+
+  test('without the heading, the title is the heading', () {
+    expect(parsePost(postSource()).heading, 'A title');
+  });
+
+  test('a body of only the heading is empty', () {
+    expect(
+      problemsOf(postSource(body: '# Only\n')).single,
+      contains('body is empty'),
+    );
+  });
+
+  test('a misplaced or second "# " heading fails with file and line', () {
+    expect(
+      problemsOf(postSource(body: 'Text.\n\n# Late\n')).single,
+      startsWith('en/a-post.md:10: a "#" heading is only allowed'),
+    );
+    expect(
+      problemsOf(postSource(body: '# One\n\n# Two\n')).single,
+      startsWith('en/a-post.md:10: a post has one'),
+    );
+  });
+
+  test('the pairing field is configurable', () {
+    final source = postSource(extra: 'topic: t\n');
+    final post = Post.parse(
+      source,
+      folder: BlogLocale.en,
+      fileName: 'en/a-post.md',
+      translationField: 'topic',
+    );
+
+    expect(post.translationKey, 't');
+    expect(
+      problemsOf(source).single,
+      contains('unknown front matter field "topic"'),
+    );
+    expect(
+      () => Post.parse(
+        postSource(extra: 'translation: t\n'),
+        folder: BlogLocale.en,
+        fileName: 'en/a-post.md',
+        translationField: 'topic',
+      ),
+      throwsA(isA<ContentException>()),
+    );
   });
 
   test('the default language lives at /, another under its code', () {
@@ -188,7 +247,9 @@ void main() {
     });
 
     test('every problem of a file is reported together', () {
-      final problems = problemsOf(postSource(slug: 'og', body: '# a\n\n> b\n'));
+      final problems = problemsOf(
+        postSource(slug: 'og', body: '### a\n\n> b\n'),
+      );
 
       expect(problems, hasLength(3));
     });

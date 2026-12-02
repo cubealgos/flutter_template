@@ -6,7 +6,21 @@ All notable changes to `blog` are documented in this file. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A paragraph line starting with a number and a full stop (`128.`) is paragraph text, not a numbered
+  list that fails the build; a block starting with `N.` still fails with file and line.
+
 ### Added
+
+- A post body may open with one `# ` heading: it is the page's `h1`, the text in lists, the "next"
+  box and the share card, while the front matter's `title` stays the `<title>`, Open Graph, feed and
+  structured data title. A `# ` heading elsewhere, or a second one, fails the build with file and line.
+- `translationFrontMatterField` (`site_config.dart`) names the front-matter field that pairs a post with
+  its translations (default `translation`); a value used twice in one language fails the build.
+- `printFrontMatterSources` (`site_config.dart`, default `true`): `false` leaves out the list printed from
+  the front matter's `sources`, for posts with their own sources section in the body.
+- A sample post pair in the heading form (`long-title-short-question`).
 
 - The template's static blog: a [Jaspr](https://jaspr.site) **static** site beside `apps/website`,
   built from Markdown posts (`content/<lang>/*.md`) with front matter and a strict body subset

@@ -466,20 +466,27 @@ class RenameCommand {
   /// page and its app share one brand name; no separate `--website-name`
   /// flag. A no-op (not an error) if `apps/website` doesn't exist in this
   /// clone — the website is optional template content, not every clone
-  /// necessarily keeps it.
+  /// necessarily keeps it. `apps/blog`'s `productName` (in
+  /// `lib/src/site_config.dart`) is set the same way.
   void _rewriteWebsiteIdentity(String repoRoot, String display) {
-    final file = File(
-      p.join(repoRoot, 'apps', 'website', 'lib', 'src', 'site_constants.dart'),
-    );
-    if (!file.existsSync()) return;
-    try {
-      file.writeAsStringSync(
-        rewriteWebsiteProductName(file.readAsStringSync(), display),
+    // `apps/blog` keeps the same constant in its one configuration file.
+    for (final (app, relative) in const [
+      ('website', 'lib/src/site_constants.dart'),
+      ('blog', 'lib/src/site_config.dart'),
+    ]) {
+      final file = File(
+        p.joinAll([repoRoot, 'apps', app, ...relative.split('/')]),
       );
-    } on FormatException catch (e) {
-      throw CommandFailure('${file.path}: $e');
+      if (!file.existsSync()) continue;
+      try {
+        file.writeAsStringSync(
+          rewriteWebsiteProductName(file.readAsStringSync(), display),
+        );
+      } on FormatException catch (e) {
+        throw CommandFailure('${file.path}: $e');
+      }
+      out('Set apps/$app\'s productName placeholder to "$display".');
     }
-    out('Set apps/website\'s productName placeholder to "$display".');
   }
 
   void _renameAppPackage(

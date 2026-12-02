@@ -21,12 +21,14 @@ dart run melos run sbom              # apps/app -> build/release/app/sbom.cdx.js
 dart run melos run sbom -- --app website
 dart run melos run licence-bundle    # apps/app -> build/release/app/THIRD_PARTY_LICENSES
 dart run melos run licence-bundle -- --app website
+dart run melos run sbom -- --app blog
+dart run melos run licence-bundle -- --app blog
 ```
 
 `build/release/` is gitignored (already covered by the workspace-wide `build/` entry) — these are
 generated release artifacts, never committed.
 
-Only `apps/app` (the Flutter web build) and `apps/website` (the Jaspr static site) are covered:
+Only `apps/app` (the Flutter web build), `apps/website` and `apps/blog` (the Jaspr static sites) are covered:
 web is the only platform this template verifies before release (decision of 2026-09-25).
 
 ## Implementation

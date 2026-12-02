@@ -20,3 +20,6 @@ touches none of these; replace them by hand before you rely on them:
       signature.
 - [ ] `SECURITY.md`'s reporting channel — your own repository's private vulnerability reporting,
       or a real, monitored address.
+- [ ] `apps/blog` (if you keep it): `lib/src/site_config.dart` (the origin, the main-site address,
+      the languages), the footer text and the other words in `lib/src/site/blog_strings.dart`, and
+      replace the placeholder posts under `apps/blog/content/` — see `apps/blog/README.md`.

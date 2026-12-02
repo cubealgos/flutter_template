@@ -3,10 +3,10 @@ import 'package:tooling/src/command_failure.dart';
 /// `web_smoke`'s usage string, shared between [parseWebSmokeArgs] and
 /// `WebSmokeCommand` so it's declared exactly once.
 const String webSmokeUsage =
-    'Usage: web_smoke [--chrome <path>] [--only app|website]';
+    'Usage: web_smoke [--chrome <path>] [--only app|website|blog]';
 
 /// The `--only` values [parseWebSmokeArgs] accepts.
-const List<String> webSmokeOnlyValues = <String>['app', 'website'];
+const List<String> webSmokeOnlyValues = <String>['app', 'website', 'blog'];
 
 /// Parsed `web_smoke` CLI options.
 class WebSmokeOptions {
@@ -17,7 +17,7 @@ class WebSmokeOptions {
   /// `resolveChromeExecutable`'s `CHROME` env var / platform default).
   final String? chrome;
 
-  /// The `--only` flag's value (`app` or `website`), or `null` to run
+  /// The `--only` flag's value (`app`, `website` or `blog`), or `null` to run
   /// both — see [webSmokeOnlyValues].
   final String? only;
 }

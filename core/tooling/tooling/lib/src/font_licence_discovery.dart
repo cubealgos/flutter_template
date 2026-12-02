@@ -15,7 +15,10 @@ import 'package:yaml/yaml.dart';
 /// subfolder (`web/fonts/host-grotesk/OFL.txt`,
 /// `web/fonts/ibm-plex-mono/OFL.txt`), not directly under `web/fonts/`
 /// itself.
-const List<String> alwaysScannedFontDirs = ['apps/website/web/fonts'];
+const List<String> alwaysScannedFontDirs = [
+  'apps/website/web/fonts',
+  'apps/blog/web/fonts',
+];
 
 /// Filenames recognised as a font's own licence note, matched
 /// case-insensitively: `OFL.txt`/`OFL.md` (the SIL Open Font License —

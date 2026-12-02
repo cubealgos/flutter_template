@@ -24,6 +24,11 @@ void main() {
     expect(options.only, 'website');
   });
 
+  test('parses --only blog', () {
+    final options = parseWebSmokeArgs(const ['--only', 'blog']);
+    expect(options.only, 'blog');
+  });
+
   test('parses both flags together, in either order', () {
     final options = parseWebSmokeArgs(const [
       '--only',

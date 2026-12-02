@@ -8,14 +8,17 @@ import 'package:tooling/src/phrase_config.dart';
 
 /// The copy sources `phrase_check` always scans, relative to the repo root:
 /// the `apps/app` i18n JSON and the website's copy (its i18n strings, pages
-/// and components — string literals only). A default that does not exist
-/// (a clone that dropped the website) is skipped; a path listed in the
+/// and components — string literals only) and the blog's strings and posts.
+/// A default that does not exist (a clone that dropped the website) is
+/// skipped; a path listed in the
 /// phrase file's `sources:` that does not exist is an error.
 const List<String> defaultPhraseSources = <String>[
   'apps/app/lib/i18n',
   'apps/website/lib/src/i18n',
   'apps/website/lib/src/pages',
   'apps/website/lib/src/components',
+  'apps/blog/lib/src/site',
+  'apps/blog/content',
 ];
 
 /// Capture groups of `_dartLiteral`.

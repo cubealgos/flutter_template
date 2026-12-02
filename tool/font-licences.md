@@ -9,8 +9,8 @@ of that gate's scope** and are recorded here instead (decision of 2026-09-25).
 
 | Family | Source | Licence | Used by |
 | --- | --- | --- | --- |
-| Host Grotesk (variable, wght 300–800) | `google/fonts` GitHub repo, `ofl/hostgrotesk/HostGrotesk[wght].ttf` | SIL Open Font License, Version 1.1 | `apps/website` (`@font-face`, woff2) and `core/design/ui` (Flutter `fonts:`) — headings and body |
-| IBM Plex Mono (static, weight 400) | `google/fonts` GitHub repo, `ofl/ibmplexmono/IBMPlexMono-Regular.ttf` | SIL Open Font License, Version 1.1 | `apps/website` (`@font-face`, woff2) and `core/design/ui` (Flutter `fonts:`) — eyebrows, data, labels |
+| Host Grotesk (variable, wght 300–800) | `google/fonts` GitHub repo, `ofl/hostgrotesk/HostGrotesk[wght].ttf` | SIL Open Font License, Version 1.1 | `apps/website` and `apps/blog` (`@font-face`, woff2) and `core/design/ui` (Flutter `fonts:`) — headings and body |
+| IBM Plex Mono (static, weight 400) | `google/fonts` GitHub repo, `ofl/ibmplexmono/IBMPlexMono-Regular.ttf` | SIL Open Font License, Version 1.1 | `apps/website` and `apps/blog` (`@font-face`, woff2) and `core/design/ui` (Flutter `fonts:`) — eyebrows, data, labels, code |
 
 **OFL-1.1 is allowed for font assets** in this workspace (decision of 2026-09-25) — it is not
 on the pub-package allow list in `licence_policy.dart` (that list is scoped to code
@@ -27,6 +27,7 @@ directory that ships a font file ships that font's own unmodified `OFL.txt` imme
 
 - `apps/website/web/fonts/host-grotesk/{HostGrotesk-wght.woff2, OFL.txt}`
 - `apps/website/web/fonts/ibm-plex-mono/{IBMPlexMono-Regular.woff2, OFL.txt}`
+- `apps/blog/web/fonts/host-grotesk/{HostGrotesk-wght.woff2, OFL.txt}` and `apps/blog/web/fonts/ibm-plex-mono/{IBMPlexMono-Regular.woff2, OFL.txt}` (the same files, copied: the blog is its own app folder, not a shared package)
 - `core/design/ui/assets/fonts/host-grotesk/{HostGrotesk-wght.ttf, OFL.txt}`
 - `core/design/ui/assets/fonts/ibm-plex-mono/{IBMPlexMono-Regular.ttf, OFL.txt}`
 

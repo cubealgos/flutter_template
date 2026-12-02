@@ -84,6 +84,9 @@ const ColorToken colorSurface = ColorToken('color.surface');
 /// Needs attention but not failed. 11.16:1 on paper — re-verified against the new `#0B0E14` ground (2026-09-25 app-design review pass); value unchanged from the prior token set.
 const ColorToken colorWarning = ColorToken('color.warning');
 
+/// The corner cut of a cut-corner box (the blog's answer box and next-post box): the length of the 45-degree diagonal's legs. 2x grid.unit. Not a rounding: `radius.*` stay 0, and apps/website keeps its square corners; only apps/blog reads this.
+const DoubleToken cutMd = DoubleToken('cut.md');
+
 /// Body copy — Host Grotesk (variable, wght 300-800), self-hosted OFL-1.1. See `tool/font-licences.md`.
 const String fontFamilyBody = 'Host Grotesk';
 
@@ -247,6 +250,7 @@ final Map<RadiusToken, Radius> _radii = <RadiusToken, Radius>{
 };
 
 final Map<DoubleToken, double> _doubles = <DoubleToken, double>{
+  cutMd: 8.0,
   gridUnit: 4.0,
   productBody: 16.0,
   productBodySm: 14.0,

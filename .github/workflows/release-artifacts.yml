@@ -41,3 +41,5 @@ jobs:
       - run: dart run melos run sbom -- --app website
       - run: dart run melos run licence-bundle
       - run: dart run melos run licence-bundle -- --app website
+      - run: dart run melos run sbom -- --app blog
+      - run: dart run melos run licence-bundle -- --app blog

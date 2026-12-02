@@ -38,6 +38,13 @@
       "$description": "The one deliberate exception to `radius.*: 0` — true circles only (avatars, status dots), app-design spec §1.4."
     }
   },
+  "cut": {
+    "md": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "The corner cut of a cut-corner box (the blog's answer box and next-post box): the length of the 45-degree diagonal's legs. 2x grid.unit. Not a rounding: `radius.*` stay 0, and apps/website keeps its square corners; only apps/blog reads this."
+    }
+  },
   "grid": {
     "unit": {
       "$type": "dimension",

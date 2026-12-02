@@ -6,6 +6,8 @@
  */
 
 :root {
+  /* The corner cut of a cut-corner box (the blog's answer box and next-post box): the length of the 45-degree diagonal's legs. 2x grid.unit. Not a rounding: `radius.*` stay 0, and apps/website keeps its square corners; only apps/blog reads this. */
+  --cut-md: 8px;
   /* Body copy — Host Grotesk (variable, wght 300-800), self-hosted OFL-1.1. See `tool/font-licences.md`. */
   --font-family-body: "Host Grotesk", system-ui, sans-serif;
   /* Data/code/identifiers only (OTP digits, exported JSON, package ids, tag pills) — never body prose, never eyebrow labels (app-design spec §1.2 correction). IBM Plex Mono (static, weight 400), self-hosted OFL-1.1. See `tool/font-licences.md`. */

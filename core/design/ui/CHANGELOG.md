@@ -14,6 +14,8 @@ All notable changes to `ui` are documented in this file. The format follows
 
 ### Added
 
+- Token `cut.md` (8px, `dimension.json`): the corner cut of the blog's answer box, emitted as
+  `--cut-md` in the generated CSS and as `cutMd` in `tokens.g.dart`. `radius.*` stay 0.
 - `AppGap`: a fixed empty gap sized by a `space*` token, with a vertical (`AppGap.v4()`) and a
   horizontal (`AppGap.h4()`) form for every spacing token (`space1`…`space24`); replaces the
   hand-built `Box(style: BoxStyler().height(space4()))` spacer. The package's own

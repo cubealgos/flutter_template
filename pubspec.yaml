@@ -7,6 +7,7 @@ environment:
 workspace:
   - apps/app
   - apps/website
+  - apps/blog
   - core/architecture/mvc
   - core/tooling/tooling
   - packages/domain
@@ -69,10 +70,11 @@ melos:
         - gen:l10n
         - gen:build_runner
         - gen:website-tokens
+        - gen:blog-tokens
       description: >-
         Regenerate every generated file: slang's l10n output first, then
-        build_runner for everything else, then apps/website's generated
-        CSS token file. Split into steps — never one
+        build_runner for everything else, then the generated CSS token files
+        of apps/website and apps/blog. Split into steps — never one
         build_runner pass — because slang's own builder can't be part of
         that pass (see `gen:l10n`'s description) and the website's CSS
         emitter is a plain bin, not a Builder (see `gen:website-tokens`'s
@@ -126,6 +128,18 @@ melos:
         needs to read core/design/ui/tokens and write into apps/website — see
         core/design/tokens_builder/bin/build_css.dart. Committed, never hand-
         edited; covered by check-generated/gen-fresh-check via `gen:`.
+
+    gen:blog-tokens:
+      run: >-
+        dart run tokens_builder:build_css --tokens core/design/ui/tokens
+        --out apps/blog/web/tokens.g.css
+      description: >-
+        Generates apps/blog/web/tokens.g.css from the same DTCG source as
+        `gen:website-tokens` (light default, dark via `prefers-color-scheme`).
+        The blog's `web/theme.css` maps its semantic properties onto these
+        custom properties, so changing a token file and running `melos run gen`
+        re-themes the blog without an edit to its layout stylesheet. Committed,
+        never hand-edited; covered by check-generated/gen-fresh-check via `gen:`.
 
     analyze:
       run: >-
@@ -236,14 +250,44 @@ melos:
         Runs apps/website's dev server with hot reload, for local
         development only — not used by CI or `website:build`.
 
+    blog:emit:
+      run: cd apps/blog && dart run tool/emit_static.dart
+      description: >-
+        Writes the files of apps/blog that are not pages (sitemap.xml,
+        robots.txt, one Atom feed per language, one SVG share card per post
+        and per language home) into apps/blog/web/ from content/. Gitignored
+        output; fails, naming every problem, when a post is invalid.
+
+    blog:build:
+      run: >-
+        dart run melos run blog:emit && cd apps/blog &&
+        dart run jaspr_cli:jaspr build && rm -rf build/jaspr/packages
+      description: >-
+        Builds apps/blog's static site (mode: static — every route of
+        lib/src/site/routes.dart is pre-rendered to build/jaspr/**/index.html,
+        plus build/jaspr/404.html and one 404.html per other language), after
+        `blog:emit` has written the crawler files and share cards into web/.
+        `build/jaspr/packages/` is stripped afterward for the reason given
+        under `website:build`. Output directory is gitignored.
+
+    blog:serve:
+      run: >-
+        dart run melos run blog:emit && cd apps/blog &&
+        dart run jaspr_cli:jaspr serve
+      description: >-
+        Runs apps/blog's dev server with hot reload, for local development
+        only. Posts are read when the server starts: restart it after editing
+        content/.
+
     web-smoke:
       steps:
         - web-smoke:build-app
         - website:build
+        - blog:build
         - web-smoke:run
       description: >-
         The only pre-release check this repo runs a real browser for:
-        builds apps/app and apps/website for web, then boots both
+        builds apps/app, apps/website and apps/blog for web, then boots all three
         in headless Chromium over the DevTools Protocol
         (core/tooling/tooling's `web_smoke` command) and fails on an
         uncaught JS exception, a console error, a web splash that never

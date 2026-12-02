@@ -1,0 +1,52 @@
+// A command-line tool: it prints what it wrote.
+// ignore_for_file: avoid_print
+import 'dart:io';
+
+import 'package:blog/src/content/post_library.dart';
+import 'package:blog/src/emit/atom_feed.dart';
+import 'package:blog/src/emit/robots.dart';
+import 'package:blog/src/emit/share_card.dart';
+import 'package:blog/src/emit/sitemap.dart';
+import 'package:blog/src/site/site_paths.dart';
+import 'package:blog/src/site_config.dart';
+import 'package:path/path.dart' as p;
+
+/// Writes the files a crawler or a link preview fetches that are not pages
+/// into `web/`, from `content/`: `sitemap.xml`, `robots.txt`, one Atom feed
+/// per language and one SVG share card per post and per language home.
+///
+/// Run from `apps/blog` (`melos run blog:emit`, and by `blog:build` and
+/// `blog:serve`). The output is gitignored; Jaspr copies `web/` into the
+/// static build. Exits 1 and prints every problem when `content/` is invalid.
+void main() {
+  final PostLibrary library;
+  try {
+    library = PostLibrary.load(contentDirectory);
+  } on Object catch (error) {
+    stderr.writeln('emit_static: $error');
+    exit(1);
+  }
+  final theme = ShareCardTheme.fromTokensCss(
+    File(p.join('web', 'tokens.g.css')).readAsStringSync(),
+  );
+
+  _write('sitemap.xml', sitemapXml(library));
+  _write('robots.txt', robotsTxt());
+  for (final locale in siteLanguages) {
+    _write(feedPath(locale).substring(1), atomFeedXml(library, locale));
+    _write(siteCardPath(locale).substring(1), siteCardSvg(locale, theme));
+  }
+  for (final post in library.all) {
+    _write(
+      shareCardPath(post.locale, post.slug).substring(1),
+      shareCardSvg(post, theme),
+    );
+  }
+}
+
+void _write(String relativePath, String content) {
+  final file = File(p.join('web', relativePath));
+  file.parent.createSync(recursive: true);
+  file.writeAsStringSync(content);
+  print('emit_static: wrote web/$relativePath');
+}

@@ -294,6 +294,7 @@ void _writeFixtureFiles(
   write('apps/app/lib/i18n/de.i18n.json', _i18nSource);
   if (withWebsite) {
     write('apps/website/lib/src/site_constants.dart', _websiteSiteConstants);
+    write('apps/blog/lib/src/site_config.dart', _websiteSiteConstants);
   }
 
   if (withAppImports) {
@@ -644,6 +645,11 @@ void _expectHappyPathFiles(Directory repoRoot) {
   );
   expect(
     read('apps/website/lib/src/site_constants.dart'),
+    contains("const String productName = 'Acme Notes';"),
+  );
+
+  expect(
+    read('apps/blog/lib/src/site_config.dart'),
     contains("const String productName = 'Acme Notes';"),
   );
 

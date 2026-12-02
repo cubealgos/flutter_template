@@ -8,6 +8,11 @@ All notable changes to `tooling` are documented in this file. The format follows
 
 ### Added
 
+- `apps/blog` joins the existing checks: `web_smoke --only blog` boots a home page, a post and the 404
+  page in both languages with the vendored axe-core and asserts `<html lang>`, no executable
+  `<script>`, no inline style and no resource from another origin; `phrase_check` scans the blog's
+  strings and posts; the font-licence scan covers `apps/blog/web/fonts`; `rename` rewrites the blog's
+  `productName` in `lib/src/site_config.dart`.
 - `web_smoke` injects the vendored, checksum-pinned axe-core 4.13.0 into the booted `apps/app` web
   build and fails on any serious or critical violation; it also asserts the `flt-semantics` DOM
   exists without the old "Enable accessibility" click.

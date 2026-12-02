@@ -78,6 +78,20 @@ flutter:
     expect(found.single.ownerPackage, 'apps');
   });
 
+  test('always scans apps/blog/web/fonts too', () {
+    workspace.writeFile(
+      p.join('apps', 'blog', 'web', 'fonts', 'host-grotesk', 'OFL.txt'),
+      'A font licence',
+    );
+
+    final found = discoverFontLicenceFiles(
+      repoRoot: workspace.root.path,
+      ownedDirs: const [],
+    );
+
+    expect(found, hasLength(1));
+  });
+
   test('finds OFL texts nested one subfolder deep under an always-scanned '
       'dir (each self-hosted font lives in its own subfolder)', () {
     workspace

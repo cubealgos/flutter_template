@@ -140,6 +140,23 @@ void main() {
     expect(out.join('\n'), isNot(contains('line 2')));
   });
 
+  test('scans the blog strings and its Markdown posts', () {
+    useSampleList();
+    workspace
+      ..writeFile(
+        'apps/blog/lib/src/site/blog_strings.dart',
+        "const a = 'Wir sind rechtssicher.';\n",
+      )
+      ..writeFile(
+        'apps/blog/content/en/post.md',
+        'A line.\n\nAlles rechtssicher hier.\n',
+      );
+
+    expect(run(), 1);
+    expect(out.join('\n'), contains('blog_strings.dart (line 1)'));
+    expect(out.join('\n'), contains('post.md (line 3)'));
+  });
+
   test('scans extra sources listed in the phrase file, files and dirs', () {
     useSampleList();
     workspace

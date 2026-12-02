@@ -9,7 +9,7 @@ import 'package:tooling/src/web_smoke_command.dart';
 /// description.
 ///
 /// Usage: `fvm dart run tooling:web_smoke [--chrome <path>] [--only
-/// app|website]` (also wired as `dart run melos run web-smoke`, which
+/// app|website|blog]` (also wired as `dart run melos run web-smoke`, which
 /// builds both targets first).
 Future<void> main(List<String> args) async {
   final command = WebSmokeCommand();

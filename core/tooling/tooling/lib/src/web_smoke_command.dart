@@ -82,6 +82,9 @@ class WebSmokeCommand {
     if (options.only == null || options.only == 'website') {
       failures.addAll(await _smokeWebsite(repoRoot, chrome));
     }
+    if (options.only == null || options.only == 'blog') {
+      failures.addAll(await _smokeBlog(repoRoot, chrome));
+    }
 
     if (failures.isNotEmpty) {
       throw CommandFailure(
@@ -142,6 +145,32 @@ class WebSmokeCommand {
     return failures;
   }
 
+  Future<List<String>> _smokeBlog(String repoRoot, String chrome) async {
+    final siteDir = p.join(repoRoot, 'apps', 'blog', 'build', 'jaspr');
+    _requireBuilt(siteDir, 'apps/blog/build/jaspr', 'blog:build');
+
+    final axeSource = loadAxeSource(repoRoot);
+    final server = await WebSmokeStaticServer.start(siteDir);
+    final failures = <String>[];
+    try {
+      for (final route in _blogRoutes) {
+        out('web-smoke: booting apps/blog (${route.path})...');
+        final target = _PageSmokeTarget(
+          navigatePath: route.path,
+          lang: 'en-US',
+          domCheck: _blogDomCheck(route.expectedLang),
+          axeSource: axeSource,
+        );
+        final problems = await _smokeOnePage(chrome, server.baseUrl, target);
+        _report(failures, 'apps/blog (${route.path})', problems);
+      }
+    } finally {
+      await server.close();
+    }
+
+    return failures;
+  }
+
   void _report(List<String> failures, String label, List<String> problems) {
     if (problems.isEmpty) {
       out('web-smoke: $label OK.');
@@ -183,6 +212,19 @@ class WebSmokeCommand {
 const List<_RouteExpectation> _websiteRoutes = [
   _RouteExpectation(path: '/', expectedLang: 'en'),
   _RouteExpectation(path: '/de/', expectedLang: 'de'),
+];
+
+/// The pages of `apps/blog` [WebSmokeCommand] boots: a home page, a post, and
+/// the 404 page, in both of the placeholder languages.
+const List<_RouteExpectation> _blogRoutes = [
+  _RouteExpectation(path: '/', expectedLang: 'en'),
+  _RouteExpectation(path: '/de/', expectedLang: 'de'),
+  _RouteExpectation(path: '/how-a-post-is-checked/', expectedLang: 'en'),
+  _RouteExpectation(
+    path: '/de/so-wird-ein-beitrag-geprueft/',
+    expectedLang: 'de',
+  ),
+  _RouteExpectation(path: '/404.html', expectedLang: 'en'),
 ];
 
 /// One locale [WebSmokeCommand] boots `apps/app` under: the `--lang`/
@@ -433,6 +475,47 @@ _DomCheck _websiteDomCheck(String expectedLang) {
     }
     if (!hasSuccessfulResponse(session.eventsSoFar(), 'motion.js')) {
       problems.add('motion.js never loaded (no 200 response observed)');
+    }
+
+    return problems;
+  };
+}
+
+/// What `apps/blog` promises about its output, asserted on the live page: the
+/// right `<html lang>`, no executable `<script>` (the JSON-LD block is data),
+/// no `style` attribute or `<style>` element, and no resource loaded from
+/// another origin.
+_DomCheck _blogDomCheck(String expectedLang) {
+  return (session) async {
+    final response = await session.send('Runtime.evaluate', {
+      'expression': '''
+JSON.stringify({
+  lang: document.documentElement.lang,
+  scripts: [...document.scripts].filter(
+    (s) => s.type !== 'application/ld+json').length,
+  styled: document.querySelectorAll('[style], style').length,
+  foreign: performance.getEntriesByType('resource')
+    .map((r) => r.name)
+    .filter((u) => !u.startsWith(location.origin)),
+})''',
+      'returnByValue': true,
+    });
+    final state = _decodeEvalString(response);
+    final problems = <String>[];
+    if (state['lang'] != expectedLang) {
+      problems.add(
+        '<html lang> is "${state['lang']}", expected "$expectedLang"',
+      );
+    }
+    if (state['scripts'] != 0) {
+      problems.add('${state['scripts']} executable <script> element(s)');
+    }
+    if (state['styled'] != 0) {
+      problems.add('an inline style (attribute or element) is present');
+    }
+    final foreign = state['foreign'];
+    if (foreign is List && foreign.isNotEmpty) {
+      problems.add('loads from another origin: ${foreign.join(', ')}');
     }
 
     return problems;

@@ -150,7 +150,7 @@ systems, so no check compares bytes; the checks read the size and the page text 
 wraps in the browser and a short script on that throw-away page lowers its size (58 px down to 30 px)
 until it fits above the answer box; it never touches a page of the site. The script writes what it
 measured into `data-*` attributes of the card page, which `test/share_card_png_test.dart` reads
-(twelve long German words, a short title, a title no size can hold).
+(eleven long German words, a title of twelve that is reported, a short title, a title no size can hold).
 **When the build refuses a title.** Every card is measured before it is written. If a title (or the
 description, in the answer box) does not fit even at the smallest size, `blog:emit` stops with
 `share card en/<slug>: the title does not fit the card; shorten it` (or `de home` for a home page) and

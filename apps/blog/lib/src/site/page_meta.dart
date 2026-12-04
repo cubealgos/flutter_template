@@ -108,13 +108,21 @@ class PageMeta {
   /// exists, otherwise the page itself.
   String get defaultUrl => absoluteUrl(alternates[siteLanguages.first] ?? path);
 
-  /// The address of the page's share card.
+  /// The path of the page's share card, the PNG.
   String get imagePath {
     final post = this.post;
 
     return post == null
-        ? siteCardPath(locale)
-        : shareCardPath(post.locale, post.slug);
+        ? siteCardPngPath(locale)
+        : shareCardPngPath(post.locale, post.slug);
+  }
+
+  /// The alternative text of the share card: what it shows, the heading and
+  /// the brand's name.
+  String get imageAlt {
+    final heading = post?.heading ?? BlogStrings.of(locale).homeTitle;
+
+    return '${BlogStrings.of(locale).shareCardAlt}: $heading · $productName';
   }
 
   /// Where the language link to [target] goes: the translation of this page

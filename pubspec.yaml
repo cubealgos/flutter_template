@@ -254,9 +254,11 @@ melos:
       run: cd apps/blog && dart run tool/emit_static.dart
       description: >-
         Writes the files of apps/blog that are not pages (sitemap.xml,
-        robots.txt, one Atom feed per language, one SVG share card per post
-        and per language home) into apps/blog/web/ from content/. Gitignored
-        output; fails, naming every problem, when a post is invalid.
+        robots.txt, one Atom feed per language, one SVG and one 1200 x 630 PNG
+        share card per post and per language home) into apps/blog/web/ from
+        content/. The PNGs need Chrome or Chromium (`CHROME`, else on PATH).
+        Gitignored output; fails, naming every problem, when a post is invalid
+        or no browser is found.
 
     blog:build:
       run: >-

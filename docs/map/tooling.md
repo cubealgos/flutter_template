@@ -307,6 +307,10 @@ _(no public top-level declarations)_
 - `String loadAxeSource(String repoRoot, {String expectedSha256 = axeSha256})`
 - `List<String> axeProblems(String violationsJson)`
 
+## lib/src/web_smoke_blog_cards.dart
+
+- `List<String> blogCardProblems(String siteDir)`
+
 ## lib/src/web_smoke_boot_watch.dart
 
 - `class BootIssue`

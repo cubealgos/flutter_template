@@ -7,12 +7,6 @@ import 'package:blog/src/site_config.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 
-/// The width of a share card, in pixels.
-const String _cardWidth = '1200';
-
-/// The height of a share card, in pixels.
-const String _cardHeight = '630';
-
 /// The `<head>` of one page: title, description, canonical address, one
 /// `hreflang` alternate per existing language version plus `x-default`, Open
 /// Graph and Twitter tags, the Atom feed of the page's language, the
@@ -79,6 +73,23 @@ class SeoHead extends StatelessComponent {
     ),
   ];
 
+  /// The Open Graph image's type, size and alternative text.
+  List<Component> _imageDetails() => [
+    const meta(attributes: {'property': 'og:image:type'}, content: 'image/png'),
+    const meta(
+      attributes: {'property': 'og:image:width'},
+      content: '$shareCardWidth',
+    ),
+    const meta(
+      attributes: {'property': 'og:image:height'},
+      content: '$shareCardHeight',
+    ),
+    meta(
+      attributes: const {'property': 'og:image:alt'},
+      content: page.imageAlt,
+    ),
+  ];
+
   List<Component> _social() {
     final post = page.post;
     final image = absoluteUrl(page.imagePath);
@@ -107,14 +118,7 @@ class SeoHead extends StatelessComponent {
         content: page.canonicalUrl,
       ),
       meta(attributes: const {'property': 'og:image'}, content: image),
-      const meta(
-        attributes: {'property': 'og:image:width'},
-        content: _cardWidth,
-      ),
-      const meta(
-        attributes: {'property': 'og:image:height'},
-        content: _cardHeight,
-      ),
+      ..._imageDetails(),
       if (post != null)
         meta(
           attributes: const {'property': 'article:published_time'},
@@ -129,6 +133,7 @@ class SeoHead extends StatelessComponent {
       meta(name: 'twitter:title', content: page.title),
       meta(name: 'twitter:description', content: page.description),
       meta(name: 'twitter:image', content: image),
+      meta(name: 'twitter:image:alt', content: page.imageAlt),
     ];
   }
 }

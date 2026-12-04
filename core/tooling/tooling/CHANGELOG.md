@@ -8,6 +8,9 @@ All notable changes to `tooling` are documented in this file. The format follows
 
 ### Added
 
+- `web_smoke --only blog` checks the built blog's share cards: every page's `og:image` is a PNG that
+  exists in the build output at 1200 × 630, and the page carries its width, height, alternative text and
+  the matching `twitter:image` tags.
 - `apps/blog` joins the existing checks: `web_smoke --only blog` boots a home page, a post and the 404
   page in both languages with the vendored axe-core and asserts `<html lang>`, no executable
   `<script>`, no inline style and no resource from another origin; `phrase_check` scans the blog's

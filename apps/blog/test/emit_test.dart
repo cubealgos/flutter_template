@@ -224,7 +224,15 @@ void main() {
       expect(posting['datePublished'], '2026-12-01');
       expect(posting['dateModified'], '2026-12-05');
       expect(posting['inLanguage'], 'en');
-      expect(posting['image'], ['https://blog.example.com/og/en/en-one.svg']);
+      expect(posting['image'], [
+        {
+          '@type': 'ImageObject',
+          'url': 'https://blog.example.com/og/en/en-one.png',
+          'width': 1200,
+          'height': 630,
+          'caption': 'Share card: A title · Your Product',
+        },
+      ]);
       expect(crumbs['itemListElement']! as List, hasLength(2));
     });
 

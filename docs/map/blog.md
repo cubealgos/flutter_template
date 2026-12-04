@@ -104,6 +104,17 @@ _(no public top-level declarations)_
 - `String siteCardSvg(BlogLocale locale, ShareCardTheme theme)`
 - `List<String> wrapText(String text, int maxChars, int maxLines)`
 
+## lib/src/emit/share_card_png.dart
+
+- `class CardRenderException implements Exception`
+- `abstract interface class CardPainter`
+- `List<CardSource> cardSources(PostLibrary library)`
+- `String shareCardHtml(CardSource card, ShareCardTheme theme, {required String fontBase})`
+- `class CardBrowser implements CardPainter`
+- `List<String> overflowingParts(String dom)`
+- `Future<List<String>> writeShareCardPngs({required PostLibrary library, required ShareCardTheme theme, required Directory webDirectory, required CardPainter painter})`
+- `({int width, int height})? pngSize(Uint8List bytes)`
+
 ## lib/src/emit/sitemap.dart
 
 - `String sitemapXml(PostLibrary library)`
@@ -153,6 +164,8 @@ _(no public top-level declarations)_
 - `String feedPath(BlogLocale locale)`
 - `String shareCardPath(BlogLocale locale, String slug)`
 - `String siteCardPath(BlogLocale locale)`
+- `String shareCardPngPath(BlogLocale locale, String slug)`
+- `String siteCardPngPath(BlogLocale locale)`
 - `String absoluteUrl(String path)`
 - `String routeKey(String path)`
 

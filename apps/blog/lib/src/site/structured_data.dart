@@ -31,6 +31,16 @@ String? structuredDataJson(PageMeta page, PostLibrary library) {
   return const JsonEncoder().convert(data).replaceAll('<', r'\u003c');
 }
 
+/// The page's share card as an `ImageObject`, with its size and its
+/// alternative text.
+Map<String, Object?> _image(PageMeta page) => {
+  '@type': 'ImageObject',
+  'url': absoluteUrl(page.imagePath),
+  'width': shareCardWidth,
+  'height': shareCardHeight,
+  'caption': page.imageAlt,
+};
+
 Map<String, Object?> _publisher() => {
   '@type': 'Organization',
   'name': LegalFacts.companyName,
@@ -46,7 +56,7 @@ Map<String, Object?> _blogPosting(Post post, PageMeta page) => {
   'datePublished': post.isoDate,
   'dateModified': post.isoModified,
   'mainEntityOfPage': {'@type': 'WebPage', '@id': page.canonicalUrl},
-  'image': [absoluteUrl(shareCardPath(post.locale, post.slug))],
+  'image': [_image(page)],
   'author': _publisher(),
   'publisher': _publisher(),
 };
@@ -57,6 +67,7 @@ Map<String, Object?> _blog(PageMeta page, PostLibrary library) => {
   'description': page.description,
   'inLanguage': page.locale.code,
   'url': page.canonicalUrl,
+  'image': [_image(page)],
   'publisher': _publisher(),
   'blogPost': [
     for (final post in library.postsFor(page.locale))

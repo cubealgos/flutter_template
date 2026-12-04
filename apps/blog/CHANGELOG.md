@@ -13,6 +13,14 @@ All notable changes to `blog` are documented in this file. The format follows
 
 ### Added
 
+- Every post and every language home gets a 1200 × 630 PNG share card beside the SVG, written by
+  `blog:emit` (headless Chrome or Chromium from `CHROME` or `PATH`; the self-hosted fonts and the
+  token colours; the title wraps and shrinks to fit, 12 long German words included). `og:image`,
+  `twitter:image` and the JSON-LD `image` point at the PNG, with `og:image:type`/`width`/`height`/`alt`
+  and `twitter:image:alt`; the JSON-LD image is an `ImageObject` with size and caption. Each card is
+  measured in the browser first: a title or answer that does not fit fails the build, naming the post
+  (`de/slug`) and the part. New string
+  `shareCardAlt` in `blog_strings.dart`.
 - A post body may open with one `# ` heading: it is the page's `h1`, the text in lists, the "next"
   box and the share card, while the front matter's `title` stays the `<title>`, Open Graph, feed and
   structured data title. A `# ` heading elsewhere, or a second one, fails the build with file and line.

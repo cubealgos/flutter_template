@@ -110,11 +110,42 @@ void main() {
         ]) {
           expect(body, contains(tag), reason: tag);
         }
+        // The card is the PNG, with its size and alternative text.
+        const png = 'https://blog.example.com/og/en/how-a-post-is-checked.png';
+        expect(body, contains('property="og:image" content="$png"'));
+        expect(body, contains('name="twitter:image" content="$png"'));
+        for (final tag in [
+          'og:image:type" content="image/png"',
+          'og:image:width" content="1200"',
+          'og:image:height" content="630"',
+          'og:image:alt" content="Share card: ',
+          'twitter:image:alt" content="Share card: ',
+        ]) {
+          expect(body, contains(tag), reason: tag);
+        }
+        expect(body, isNot(contains('how-a-post-is-checked.svg')));
         expect(body, contains('"@type":"BlogPosting"'));
         expect(body, contains('"@type":"BreadcrumbList"'));
         expect(body, contains('type="application/atom+xml"'));
       },
     );
+
+    testServer('a home page points its Open Graph image at the PNG card', (
+      tester,
+    ) async {
+      tester.pumpComponent(App(library: library));
+      final body = (await tester.request('/de')).body;
+
+      expect(
+        body,
+        contains(
+          'property="og:image" content="https://blog.example.com/og/de/site.png"',
+        ),
+      );
+      expect(body, contains('og:image:width" content="1200"'));
+      expect(body, contains('twitter:image:alt" content="Vorschaubild: '));
+      expect(body, contains('"@type":"ImageObject"'));
+    });
 
     testServer('the 404 page is noindex and has no alternates or JSON-LD', (
       tester,

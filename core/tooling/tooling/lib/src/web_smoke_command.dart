@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:tooling/src/command_failure.dart';
 import 'package:tooling/src/web_smoke_axe.dart';
+import 'package:tooling/src/web_smoke_blog_cards.dart';
 import 'package:tooling/src/web_smoke_boot_watch.dart';
 import 'package:tooling/src/web_smoke_cdp_session.dart';
 import 'package:tooling/src/web_smoke_chrome_path.dart';
@@ -152,6 +153,9 @@ class WebSmokeCommand {
     final axeSource = loadAxeSource(repoRoot);
     final server = await WebSmokeStaticServer.start(siteDir);
     final failures = <String>[];
+    // The share cards: the PNG every page's og:image names is in the build.
+    final cards = blogCardProblems(siteDir);
+    _report(failures, 'apps/blog (share cards)', cards);
     try {
       for (final route in _blogRoutes) {
         out('web-smoke: booting apps/blog (${route.path})...');

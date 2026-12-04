@@ -18,6 +18,7 @@ class BlogStrings {
     required this.mainSiteShort,
     required this.languageNavLabel,
     required this.inShort,
+    required this.shareCardAlt,
     required this.contentsLabel,
     required this.sourcesHeading,
     required this.nextPostHeading,
@@ -62,6 +63,9 @@ class BlogStrings {
 
   /// The label of the answer box under a post's title.
   final String inShort;
+
+  /// The words before the card's text in its alternative text: "Share card".
+  final String shareCardAlt;
 
   /// The label of the contents list.
   final String contentsLabel;
@@ -144,6 +148,7 @@ class BlogStrings {
     mainSiteShort: 'Main site',
     languageNavLabel: 'Language',
     inShort: 'In short',
+    shareCardAlt: 'Share card',
     contentsLabel: 'Contents',
     sourcesHeading: 'Sources',
     nextPostHeading: 'Next post',
@@ -178,6 +183,7 @@ class BlogStrings {
     mainSiteShort: 'Hauptseite',
     languageNavLabel: 'Sprache',
     inShort: 'Kurz gesagt',
+    shareCardAlt: 'Vorschaubild',
     contentsLabel: 'Inhalt',
     sourcesHeading: 'Quellen',
     nextPostHeading: 'Nächster Beitrag',

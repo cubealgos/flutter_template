@@ -30,12 +30,26 @@ String notFoundPath(BlogLocale locale) => '${locale.pathPrefix}/404.html';
 /// The path of the Atom feed of [locale].
 String feedPath(BlogLocale locale) => '${locale.pathPrefix}/feed.xml';
 
-/// The path of the share card of the post [slug] in [locale].
+/// The path of the SVG share card of the post [slug] in [locale].
 String shareCardPath(BlogLocale locale, String slug) =>
     '/og/${locale.code}/$slug.svg';
 
-/// The path of the share card of the home page of [locale].
+/// The path of the SVG share card of the home page of [locale].
 String siteCardPath(BlogLocale locale) => '/og/${locale.code}/site.svg';
+
+/// The path of the PNG share card of the post [slug] in [locale]: the one
+/// the page metadata points at.
+String shareCardPngPath(BlogLocale locale, String slug) =>
+    '/og/${locale.code}/$slug.png';
+
+/// The path of the PNG share card of the home page of [locale].
+String siteCardPngPath(BlogLocale locale) => '/og/${locale.code}/site.png';
+
+/// The width of a share card, in pixels (the Open Graph size).
+const int shareCardWidth = 1200;
+
+/// The height of a share card, in pixels.
+const int shareCardHeight = 630;
 
 /// The absolute address of [path] on this site.
 String absoluteUrl(String path) => '$siteOrigin$path';

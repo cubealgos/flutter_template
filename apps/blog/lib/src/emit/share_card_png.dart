@@ -75,7 +75,9 @@ List<CardSource> cardSources(PostLibrary library) => [
 /// in steps until it fits above the box, then writes what it measured into
 /// `data-*` attributes of `<html>`: `data-title-fit` and `data-answer-fit`
 /// (`ok` or `overflow`, at the smallest size), `data-fit` for both, and the
-/// size and position. The build and the tests read them.
+/// size and position (`data-title-right` is the title's right edge, which
+/// must stay at or left of the box's right margin, x = 1128).
+/// The build and the tests read them.
 /// The script belongs to this throw-away page only, never to a page of the
 /// site.
 String shareCardHtml(
@@ -106,7 +108,7 @@ body{position:relative;width:${shareCardWidth}px;height:${shareCardHeight}px;ove
 .band{position:absolute;left:0;top:0;width:${shareCardWidth}px;height:${bandHeight}px;background:${theme.band}}
 .name{position:absolute;left:${side}px;top:56px;font-size:34px;line-height:40px;font-weight:800;white-space:nowrap}
 .tag{margin-left:24px;font:400 22px "IBM Plex Mono",monospace;color:${theme.muted}}
-.title-box{position:absolute;left:${side}px;top:116px;width:$width;height:${bandHeight - 64 - 116 + 14}px;display:flex;flex-direction:column;justify-content:flex-end}
+.title-box{position:absolute;left:${side}px;top:116px;width:${width}px;height:${bandHeight - 64 - 116 + 14}px;display:flex;flex-direction:column;justify-content:flex-end}
 h1{margin:0;font-size:58px;line-height:64px;font-weight:800;overflow-wrap:anywhere}
 .box{position:absolute;left:${side}px;top:${boxTop}px;width:${width}px;height:${boxHeight}px;background:linear-gradient(${theme.accent} 0 6px,${theme.surface} 6px);clip-path:$shape}
 .k{position:absolute;left:28px;top:34px;font:400 18px/24px "IBM Plex Mono",monospace;color:${theme.muted}}
@@ -123,7 +125,9 @@ document.fonts.ready.then(function () {
   var a = document.querySelector('.a');
   var size = 58;
   function titleFits() {
-    return h.offsetHeight <= box.clientHeight && h.scrollWidth <= h.clientWidth;
+    return h.offsetHeight <= box.clientHeight &&
+      h.scrollWidth <= h.clientWidth &&
+      h.getBoundingClientRect().right <= ${side + width};
   }
   while (!titleFits() && size > 30) {
     size -= 2;
@@ -139,6 +143,7 @@ document.fonts.ready.then(function () {
   d.size = String(size);
   d.titleTop = String(Math.round(r.top));
   d.titleBottom = String(Math.round(r.bottom));
+  d.titleRight = String(Math.round(r.right));
   d.titleLines = String(Math.round(r.height / parseFloat(h.style.lineHeight || '64')));
   d.answerBottom = String(a.getBoundingClientRect().bottom);
 });

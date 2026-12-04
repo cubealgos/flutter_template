@@ -41,6 +41,10 @@ const String _twelveLongWords =
     'Kraftfahrzeugzulassungsverordnung Umweltverträglichkeitsprüfungsgesetz '
     'Gesundheitsversorgungsweiterentwicklungsgesetz Mehrwertsteuererstattungsanträge';
 
+/// The first eleven of them: the longest title that still fits the title box
+/// (1056 px wide) at the smallest size; a twelfth word needs an eighth line.
+final String _elevenLongWords = _twelveLongWords.split(' ').take(11).join(' ');
+
 /// A PNG header of [width] x [height] and nothing else: all the writer reads.
 Uint8List _png(int width, int height) {
   final header = ByteData(8)
@@ -149,6 +153,12 @@ void main() {
         contains('url("file:///f/ibm-plex-mono/IBMPlexMono-Regular.woff2")'),
       );
       expect(html, isNot(contains('http')));
+    });
+
+    test('gives the title box its width in pixels', () {
+      // A width without a unit is dropped by the browser, and the box then
+      // runs to the card's right edge.
+      expect(html, contains(RegExp(r'\.title-box\{[^}]*;width:1056px;')));
     });
 
     test('escapes the post text', () {
@@ -363,8 +373,8 @@ void main() {
       };
     }
 
-    test('a title of twelve long German words wraps inside the card', () async {
-      final m = await measure(_twelveLongWords);
+    test('a title of eleven long German words wraps inside the card', () async {
+      final m = await measure(_elevenLongWords);
 
       expect(m['fit'], 'ok');
       // It shrank to fit, more than three lines, no line cut or overlapping:
@@ -373,6 +383,17 @@ void main() {
       expect(int.parse(m['title-lines']!), greaterThan(3));
       expect(int.parse(m['title-top']!), greaterThanOrEqualTo(100));
       expect(int.parse(m['title-bottom']!), lessThanOrEqualTo(630 - 48 - 200));
+      // And inside the right margin of the answer box (1200 - 72).
+      expect(int.parse(m['title-right']!), lessThanOrEqualTo(1200 - 72));
+    }, skip: skip);
+
+    test('a title of twelve long German words is reported, not drawn past '
+        'the margin', () async {
+      final m = await measure(_twelveLongWords);
+
+      expect(m['fit'], 'overflow');
+      expect(m['title-fit'], 'overflow');
+      expect(int.parse(m['title-right']!), lessThanOrEqualTo(1200 - 72));
     }, skip: skip);
 
     test('a short title keeps the full size on two lines at most', () async {

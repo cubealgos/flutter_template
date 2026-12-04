@@ -8,6 +8,12 @@ All notable changes to `blog` are documented in this file. The format follows
 
 ### Fixed
 
+- The PNG share card's title box has its width in pixels (`1056px`; it was written without a unit, which a
+  browser drops, so a long title could run to the card's right edge, x = 1200, instead of the margin at
+  x = 1128). The card page also measures the title's right edge (`data-title-right`), and the build fails
+  naming the post and "title" when it is beyond the margin. A title of twelve very long German words, which
+  only fitted because of the defect, now needs an eighth line at the smallest size and fails the build;
+  eleven fit.
 - A paragraph line starting with a number and a full stop (`128.`) is paragraph text, not a numbered
   list that fails the build; a block starting with `N.` still fails with file and line.
 

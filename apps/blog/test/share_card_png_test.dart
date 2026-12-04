@@ -4,6 +4,7 @@
 // ignore_for_file: solid_lints/avoid_late_keyword, solid_lints/number_of_parameters
 // ignore_for_file: solid_lints/function_lines_of_code, solid_lints/cyclomatic_complexity
 // ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: solid_lints/prefer_match_file_name
 
 import 'dart:io';
 import 'dart:typed_data';
@@ -52,6 +53,50 @@ Uint8List _png(int width, int height) {
     ...header.buffer.asUint8List(),
     ...List.filled(9, 0),
   ]);
+}
+
+/// A painter that writes a header-only PNG and reports every page as fitting,
+/// except where told otherwise.
+class _FakePainter implements CardPainter {
+  _FakePainter({
+    this.height = 630,
+    this.noPng = false,
+    this.unmeasured = false,
+    this.overflowing = const {},
+  });
+
+  final int height;
+  final bool noPng;
+  final bool unmeasured;
+
+  /// A text of the page that makes it overflow, and the part: `title`/`answer`.
+  final Map<String, String> overflowing;
+
+  /// The HTML of every page measured.
+  final List<String> pages = [];
+
+  @override
+  Future<String> dumpDom(String html) async {
+    final page = File(html).readAsStringSync();
+    pages.add(page);
+    if (unmeasured) return '<html lang="en">';
+    final part = overflowing.entries
+        .where((e) => page.contains(e.key))
+        .map((e) => e.value)
+        .firstOrNull;
+
+    return '<html data-title-fit="${part == 'title' ? 'overflow' : 'ok'}" '
+        'data-answer-fit="${part == 'answer' ? 'overflow' : 'ok'}">';
+  }
+
+  @override
+  Future<void> render(String html, String png) async {
+    if (noPng) {
+      File(png).writeAsStringSync('<svg/>');
+    } else {
+      File(png).writeAsBytesSync(_png(1200, height));
+    }
+  }
 }
 
 void main() {
@@ -117,34 +162,28 @@ void main() {
     setUp(() => web = Directory.systemTemp.createTempSync('blog_png_test_'));
     tearDown(() => web.deleteSync(recursive: true));
 
-    test('writes a PNG for every card through the renderer', () async {
-      final rendered = <String>[];
-      final written = await writeShareCardPngs(
-        library: library,
-        theme: theme,
-        webDirectory: web,
-        render: (html, png) async {
-          rendered.add(File(html).readAsStringSync());
-          File(png).writeAsBytesSync(_png(1200, 630));
-        },
-      );
+    Future<List<String>> write(_FakePainter painter) => writeShareCardPngs(
+      library: library,
+      theme: theme,
+      webDirectory: web,
+      painter: painter,
+    );
+
+    test('writes a PNG for every card through the painter', () async {
+      final painter = _FakePainter();
+      final written = await write(painter);
 
       expect(written, cardSources(library).map((c) => c.png));
       for (final path in written) {
         expect(File(p.join(web.path, path.substring(1))).existsSync(), isTrue);
       }
-      expect(rendered, hasLength(written.length));
-      expect(rendered.any((h) => h.contains('Fish &amp;')), isTrue);
+      expect(painter.pages, hasLength(written.length));
+      expect(painter.pages.any((h) => h.contains('Fish &amp;')), isTrue);
     });
 
     test('fails naming the file when the PNG has the wrong size', () {
       expect(
-        writeShareCardPngs(
-          library: library,
-          theme: theme,
-          webDirectory: web,
-          render: (_, png) async => File(png).writeAsBytesSync(_png(1200, 600)),
-        ),
+        write(_FakePainter(height: 600)),
         throwsA(
           isA<CardRenderException>().having(
             (e) => e.message,
@@ -157,14 +196,76 @@ void main() {
 
     test('fails when the file is no PNG at all', () {
       expect(
-        writeShareCardPngs(
-          library: library,
-          theme: theme,
-          webDirectory: web,
-          render: (_, png) async => File(png).writeAsStringSync('<svg/>'),
-        ),
+        write(_FakePainter(noPng: true)),
         throwsA(isA<CardRenderException>()),
       );
+    });
+
+    test(
+      'a title that does not fit fails, names the post and writes no PNG',
+      () async {
+        final painter = _FakePainter(overflowing: {'Fish &amp;': 'title'});
+
+        await expectLater(
+          write(painter),
+          throwsA(
+            isA<CardRenderException>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('en/en-one'),
+                contains('the title'),
+                isNot(contains('answer')),
+              ),
+            ),
+          ),
+        );
+        expect(
+          File(p.join(web.path, 'og', 'en', 'en-one.png')).existsSync(),
+          isFalse,
+        );
+      },
+    );
+
+    test('an answer that does not fit is named as the answer', () {
+      expect(
+        write(_FakePainter(overflowing: {'lang="de"><head>': 'answer'})),
+        throwsA(
+          isA<CardRenderException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('the answer'), isNot(contains('the title'))),
+          ),
+        ),
+      );
+    });
+
+    test('a page whose script did not run is an error, not a pass', () {
+      expect(
+        write(_FakePainter(unmeasured: true)),
+        throwsA(
+          isA<CardRenderException>().having(
+            (e) => e.message,
+            'message',
+            contains('not measured'),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('overflowingParts', () {
+    String dom(String title, String answer) =>
+        '<html lang="en" data-title-fit="$title" data-answer-fit="$answer">';
+
+    test('names exactly the parts that overflow', () {
+      expect(overflowingParts(dom('ok', 'ok')), isEmpty);
+      expect(overflowingParts(dom('overflow', 'ok')), ['title']);
+      expect(overflowingParts(dom('ok', 'overflow')), ['answer']);
+      expect(overflowingParts(dom('overflow', 'overflow')), [
+        'title',
+        'answer',
+      ]);
     });
   });
 
@@ -173,6 +274,27 @@ void main() {
       expect(pngSize(_png(1200, 630)), (width: 1200, height: 630));
       expect(pngSize(Uint8List(40)), isNull);
       expect(pngSize(Uint8List(3)), isNull);
+    });
+  });
+
+  group('CardBrowser', () {
+    test('a browser that cannot start is a CardRenderException', () {
+      const missing = CardBrowser('/nonexistent/chrome');
+
+      expect(
+        missing.dumpDom('/x.html'),
+        throwsA(
+          isA<CardRenderException>().having(
+            (e) => e.message,
+            'message',
+            contains('cannot start the browser "/nonexistent/chrome"'),
+          ),
+        ),
+      );
+      expect(
+        missing.render('/x.html', '/x.png'),
+        throwsA(isA<CardRenderException>()),
+      );
     });
   });
 
@@ -218,6 +340,7 @@ void main() {
     /// What the card page measured about [title], read from `<html data-*>`.
     Future<Map<String, String>> measure(String title) async {
       final card = (
+        label: 'de/x',
         png: '/og/de/x.png',
         title: title,
         answer: 'Kurz und knapp.',
@@ -267,6 +390,44 @@ void main() {
     }, skip: skip);
 
     test(
+      'a real post whose title cannot fit fails the write, naming it',
+      () async {
+        final tooLong = PostLibrary.fromPosts([
+          parsePost(
+            postSource(slug: 'much-too-long').replaceFirst(
+              'title: A title',
+              'title: ${List.filled(40, _twelveLongWords).join(' ')}',
+            ),
+          ),
+        ]);
+        final web = Directory(p.join(scratch.path, 'web'));
+        Link(p.join(web.path, 'fonts'))
+            .createSync(p.absolute('web', 'fonts'), recursive: true);
+
+        await expectLater(
+          writeShareCardPngs(
+            library: tooLong,
+            theme: theme,
+            webDirectory: web,
+            painter: browser!,
+          ),
+          throwsA(
+            isA<CardRenderException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('en/much-too-long'), contains('the title')),
+            ),
+          ),
+        );
+        expect(
+          File(p.join(web.path, 'og', 'en', 'much-too-long.png')).existsSync(),
+          isFalse,
+        );
+      },
+      skip: skip,
+    );
+
+    test(
       'every post and home of the content folder gets a 1200 x 630 PNG',
       () async {
         final real = PostLibrary.load(contentDirectory);
@@ -281,7 +442,7 @@ void main() {
           library: real,
           theme: theme,
           webDirectory: web,
-          render: browser!.render,
+          painter: browser!,
         );
 
         expect(written, hasLength(real.all.length + siteLanguages.length));

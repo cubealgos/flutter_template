@@ -27,11 +27,19 @@ class CardRenderException implements Exception {
   String toString() => message;
 }
 
-/// Rasterises the HTML file at `html` to a PNG at `png`.
-typedef CardRenderer = Future<void> Function(String html, String png);
+/// What the build needs from a browser: a PNG of a card page, and the page's
+/// DOM after its script measured the card.
+abstract interface class CardPainter {
+  /// Rasterises the HTML file at [html] to a PNG at [png].
+  Future<void> render(String html, String png);
+
+  /// The DOM of the HTML file at [html] after its script ran, as text.
+  Future<String> dumpDom(String html);
+}
 
 /// The words of one card, and where its PNG goes (a path below `web/`).
 typedef CardSource = ({
+  String label,
   String png,
   String title,
   String answer,
@@ -42,6 +50,7 @@ typedef CardSource = ({
 List<CardSource> cardSources(PostLibrary library) => [
   for (final locale in siteLanguages)
     (
+      label: '${locale.code} home',
       png: siteCardPngPath(locale),
       title: BlogStrings.of(locale).homeTitle,
       answer: BlogStrings.of(locale).homeDescription,
@@ -49,6 +58,7 @@ List<CardSource> cardSources(PostLibrary library) => [
     ),
   for (final post in library.all)
     (
+      label: '${post.locale.code}/${post.slug}',
       png: shareCardPngPath(post.locale, post.slug),
       title: post.heading,
       answer: post.description,
@@ -63,9 +73,11 @@ List<CardSource> cardSources(PostLibrary library) => [
 /// The fonts load from [fontBase] (a `file:` address of the self-hosted
 /// font folder). The browser wraps the title; a short script lowers its size
 /// in steps until it fits above the box, then writes what it measured into
-/// `data-*` attributes of `<html>` (`data-fit` is `ok` or `overflow`), which
-/// the tests read. The script belongs to this throw-away page only, never to
-/// a page of the site.
+/// `data-*` attributes of `<html>`: `data-title-fit` and `data-answer-fit`
+/// (`ok` or `overflow`, at the smallest size), `data-fit` for both, and the
+/// size and position. The build and the tests read them.
+/// The script belongs to this throw-away page only, never to a page of the
+/// site.
 String shareCardHtml(
   CardSource card,
   ShareCardTheme theme, {
@@ -121,6 +133,8 @@ document.fonts.ready.then(function () {
   var r = h.getBoundingClientRect();
   var d = document.documentElement.dataset;
   var answerFits = a.offsetTop + a.offsetHeight <= $boxHeight - 12;
+  d.titleFit = titleFits() ? 'ok' : 'overflow';
+  d.answerFit = answerFits ? 'ok' : 'overflow';
   d.fit = titleFits() && answerFits ? 'ok' : 'overflow';
   d.size = String(size);
   d.titleTop = String(Math.round(r.top));
@@ -134,7 +148,7 @@ document.fonts.ready.then(function () {
 }
 
 /// The browser that rasterises the cards: headless Chrome or Chromium.
-class CardBrowser {
+class CardBrowser implements CardPainter {
   /// A browser at [executable].
   const CardBrowser(this.executable);
 
@@ -177,10 +191,21 @@ class CardBrowser {
     return File(mac).existsSync() ? const CardBrowser(mac) : null;
   }
 
+  Future<ProcessResult> _run(List<String> arguments) async {
+    try {
+      return await Process.run(executable, arguments);
+    } on ProcessException catch (error) {
+      throw CardRenderException(
+        'cannot start the browser "$executable": ${error.message}',
+      );
+    }
+  }
+
   /// Rasterises [html] to a PNG at [png]. Throws a [CardRenderException]
   /// when the browser fails.
+  @override
   Future<void> render(String html, String png) async {
-    final result = await Process.run(executable, [
+    final result = await _run([
       ..._flags,
       '--screenshot=$png',
       Uri.file(html).toString(),
@@ -193,9 +218,9 @@ class CardBrowser {
     }
   }
 
-  /// The DOM of [html] after its script ran, as text.
+  @override
   Future<String> dumpDom(String html) async {
-    final result = await Process.run(executable, [
+    final result = await _run([
       ..._flags,
       '--dump-dom',
       Uri.file(html).toString(),
@@ -211,9 +236,28 @@ class CardBrowser {
   }
 }
 
+/// The parts of a card that the browser measured as not fitting, from the
+/// card page's [dom]: `title`, `answer`, or both. Empty when it fits.
+/// Throws a [CardRenderException] when the DOM carries no measurement (the
+/// page's script did not run).
+List<String> overflowingParts(String dom) {
+  final tag = RegExp('<html[^>]*>').firstMatch(dom)?.group(0) ?? '';
+  String? read(String name) =>
+      RegExp('data-$name="([^"]*)"').firstMatch(tag)?.group(1);
+  final title = read('title-fit');
+  final answer = read('answer-fit');
+  if (title == null || answer == null) {
+    throw const CardRenderException('the card page was not measured');
+  }
+
+  return [if (title != 'ok') 'title', if (answer != 'ok') 'answer'];
+}
+
 /// Writes the PNG of every card of [library] below [webDirectory], through
-/// [render], and returns the paths it wrote. Throws a
-/// [CardRenderException] naming the first file that is not a
+/// [painter], and returns the paths it wrote. Each card is measured first:
+/// a [CardRenderException] names the card (`de/slug` or `de home`) and the
+/// part that does not fit (title or answer) at the smallest size, and
+/// nothing is written for it. It also names the first file that is not a
 /// [shareCardWidth] x [shareCardHeight] PNG.
 ///
 /// The fonts are the self-hosted ones in `fonts/` below [webDirectory];
@@ -222,7 +266,7 @@ Future<List<String>> writeShareCardPngs({
   required PostLibrary library,
   required ShareCardTheme theme,
   required Directory webDirectory,
-  required CardRenderer render,
+  required CardPainter painter,
 }) async {
   final scratch = Directory.systemTemp.createTempSync('blog_cards_');
   final written = <String>[];
@@ -234,7 +278,14 @@ Future<List<String>> writeShareCardPngs({
         ..writeAsStringSync(shareCardHtml(card, theme, fontBase: fontBase));
       final png = File(p.join(webDirectory.path, card.png.substring(1)));
       png.parent.createSync(recursive: true);
-      await render(html.path, png.path);
+      final overflow = overflowingParts(await painter.dumpDom(html.path));
+      if (overflow.isNotEmpty) {
+        throw CardRenderException(
+          'share card ${card.label}: the ${overflow.join(' and the ')} '
+          'does not fit the card; shorten it',
+        );
+      }
+      await painter.render(html.path, png.path);
       final size = pngSize(png.readAsBytesSync());
       if (size?.width != shareCardWidth || size?.height != shareCardHeight) {
         throw CardRenderException(

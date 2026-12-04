@@ -62,7 +62,7 @@ Future<void> main() async {
       library: library,
       theme: theme,
       webDirectory: Directory('web'),
-      render: browser.render,
+      painter: browser,
     );
     for (final path in written) {
       print('emit_static: wrote web$path');

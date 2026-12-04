@@ -107,10 +107,12 @@ _(no public top-level declarations)_
 ## lib/src/emit/share_card_png.dart
 
 - `class CardRenderException implements Exception`
+- `abstract interface class CardPainter`
 - `List<CardSource> cardSources(PostLibrary library)`
 - `String shareCardHtml(CardSource card, ShareCardTheme theme, {required String fontBase})`
-- `class CardBrowser`
-- `Future<List<String>> writeShareCardPngs({required PostLibrary library, required ShareCardTheme theme, required Directory webDirectory, required CardRenderer render})`
+- `class CardBrowser implements CardPainter`
+- `List<String> overflowingParts(String dom)`
+- `Future<List<String>> writeShareCardPngs({required PostLibrary library, required ShareCardTheme theme, required Directory webDirectory, required CardPainter painter})`
 - `({int width, int height})? pngSize(Uint8List bytes)`
 
 ## lib/src/emit/sitemap.dart

@@ -151,6 +151,14 @@ wraps in the browser and a short script on that throw-away page lowers its size 
 until it fits above the answer box; it never touches a page of the site. The script writes what it
 measured into `data-*` attributes of the card page, which `test/share_card_png_test.dart` reads
 (twelve long German words, a short title, a title no size can hold).
+**When the build refuses a title.** Every card is measured before it is written. If a title (or the
+description, in the answer box) does not fit even at the smallest size, `blog:emit` stops with
+`share card en/<slug>: the title does not fit the card; shorten it` (or `de home` for a home page) and
+writes no PNG for it, so no clipped card can reach a link preview and `blog:build` does not go on to
+build the site. The author shortens that post's `# ` heading (the card shows the heading, not the
+front-matter `title`) or its `description` (at most 155 characters) and runs the build again. If no
+browser is found or it cannot start, the same step fails before anything is built. The PNGs, like the
+SVGs, are under `web/og/`, which `apps/blog/.gitignore` keeps out of git (`/web/og/`).
 To restyle the cards, change the CSS in `shareCardHtml`, the brand name (`productName`) and the
 words (`blog_strings.dart`); the colours follow the tokens.
 
